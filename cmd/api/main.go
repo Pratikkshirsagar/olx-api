@@ -1,16 +1,25 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"time"
 
 	"github.com/Pratikkshirsagar/olx-api/internal/config"
+	"github.com/Pratikkshirsagar/olx-api/internal/db"
 	"github.com/Pratikkshirsagar/olx-api/internal/handlers"
 )
 
 func main() {
 	cfg := config.MustLoad()
+	_, err := db.Connect(cfg.DatabaseUrl)
+	if err != nil {
+		log.Fatalf("main.db.connect: %v", err)
+	}
+
+	fmt.Println("database connected")
+	fmt.Println("starting olx server...")
 
 	mux := http.NewServeMux()
 
