@@ -3,8 +3,8 @@
 build:
 	@go build -o bin/api ./cmd/api
 
-run:
-	@./bin/api
+run: build
+				@./bin/api
 
 migrate-up:
 	@go run ./cmd/migrate up

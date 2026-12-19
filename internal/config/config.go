@@ -36,5 +36,4 @@ func MustLoad() Config {
 		Env:         env,
 		DatabaseUrl: databaseUrl,
 	}
-
 }
