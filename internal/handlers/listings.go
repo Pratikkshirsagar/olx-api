@@ -3,8 +3,8 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
 	"time"
 )
@@ -19,12 +19,14 @@ type listing struct {
 }
 
 type ListingHandler struct {
-	db *sql.DB
+	db     *sql.DB
+	logger *slog.Logger
 }
 
-func NewListingHandler(db *sql.DB) *ListingHandler {
+func NewListingHandler(db *sql.DB, logger *slog.Logger) *ListingHandler {
 	return &ListingHandler{
-		db: db,
+		db:     db,
+		logger: logger,
 	}
 }
 
@@ -38,6 +40,7 @@ func (lh *ListingHandler) List(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err != nil {
+		lh.logger.Error("listing query error", "err", err)
 		log.Printf("query: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
@@ -70,12 +73,15 @@ func (lh *ListingHandler) List(w http.ResponseWriter, r *http.Request) {
 }
 
 func (lh *ListingHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	id := r.PathValue("id")
-	fmt.Println(id)
-
-	_, err := lh.db.Exec(`DELETE FROM listings WHERE id= $1`, id)
+	lh.logger.Debug("debug log", "listing_id", id)
+	lh.logger.Info("info log", "listing_id", id)
+	lh.logger.Warn("warn log", "listing_id", id)
+	_, err := lh.db.QueryContext(ctx, `DELETE FROM listings WHERE id= $1`, id)
 
 	if err != nil {
+		lh.logger.Error("delete failed", "listing_id", id, "err", err)
 		log.Printf("delete: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
