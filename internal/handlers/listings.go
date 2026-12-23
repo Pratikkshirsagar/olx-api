@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+
+	"github.com/Pratikkshirsagar/olx-api/internal/middleware"
 )
 
 type listing struct {
@@ -74,6 +76,7 @@ func (lh *ListingHandler) List(w http.ResponseWriter, r *http.Request) {
 
 func (lh *ListingHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	requestId := middleware.RequestIDFromContext(ctx)
 	id := r.PathValue("id")
 	lh.logger.Debug("debug log", "listing_id", id)
 	lh.logger.Info("info log", "listing_id", id)
@@ -81,7 +84,7 @@ func (lh *ListingHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	_, err := lh.db.QueryContext(ctx, `DELETE FROM listings WHERE id= $1`, id)
 
 	if err != nil {
-		lh.logger.Error("delete failed", "listing_id", id, "err", err)
+		lh.logger.Error("delete failed", "listing_id", id, "request_id", requestId, "err", err)
 		log.Printf("delete: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
